@@ -85,10 +85,15 @@
 //! // `Some` here; in general, handle the `None` case.
 //! if let Some(metrics) = guard.metrics() {
 //!     // A duration histogram with the semantic-conventions unit (`s`) and a
-//!     // description, built with the instrument builder.
+//!     // description, built with the instrument builder. Boundaries are in
+//!     // the instrument's unit: the SDK defaults are millisecond-scale, so
+//!     // a seconds histogram without them buckets every request together.
 //!     let requests = metrics
 //!         .histogram_builder("http.server.request.duration")
 //!         .with_unit("s")
+//!         .with_boundaries(vec![
+//!             0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1.0, 2.5, 5.0, 7.5, 10.0,
+//!         ])
 //!         .with_description("Duration of HTTP server requests")
 //!         .build();
 //!     requests.record(0.042, &[]);

@@ -55,9 +55,13 @@ fn find_metric<'a>(collected: &'a [ResourceMetrics], name: &str) -> Option<&'a M
         .find(|metric| metric.name() == name)
 }
 
-/// The (count, sum) of the duration histogram point labelled with
-/// `route`, if one was recorded.
-fn histogram_point(collected: &[ResourceMetrics], name: &str, route: &str) -> Option<(u64, f64)> {
+/// The (count, sum, bounds) of the duration histogram point labelled
+/// with `route`, if one was recorded.
+fn histogram_point(
+    collected: &[ResourceMetrics],
+    name: &str,
+    route: &str,
+) -> Option<(u64, f64, Vec<f64>)> {
     let metric = find_metric(collected, name)?;
     let AggregatedMetrics::F64(MetricData::Histogram(histogram)) = metric.data() else {
         return None;
@@ -70,7 +74,7 @@ fn histogram_point(collected: &[ResourceMetrics], name: &str, route: &str) -> Op
                     && matches!(&kv.value, Value::String(value) if value.as_ref() == route)
             })
         })
-        .map(|point| (point.count(), point.sum()))
+        .map(|point| (point.count(), point.sum(), point.bounds().collect()))
 }
 
 /// The total of the active-requests gauge across its points, if any
@@ -190,10 +194,17 @@ async fn tower_server_middleware() {
     assert_eq!(log_context.trace_id, span.span_context.trace_id());
     assert_eq!(log_context.span_id, span.span_context.span_id());
     let collected = telemetry.metrics().expect("metrics read");
-    let (count, sum) = histogram_point(&collected, "http.server.request.duration", "/users/{id}")
-        .expect("duration recorded");
+    let (count, sum, bounds) =
+        histogram_point(&collected, "http.server.request.duration", "/users/{id}")
+            .expect("duration recorded");
     assert_eq!(count, 1);
     assert!(sum > 0.0);
+    // Boundaries in seconds, matching spectro-js: the SDK defaults are
+    // millisecond-scale and would bucket every request together.
+    assert_eq!(
+        bounds,
+        vec![0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1.0, 2.5, 5.0, 7.5, 10.0]
+    );
     telemetry.reset();
 
     // Phase B: an error response keeps its span, with Error status.

@@ -31,6 +31,7 @@ use tracing::{Instrument, Span, field};
 use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 use crate::metrics::Metrics;
+use crate::semconv::HTTP_REQUEST_DURATION_BOUNDARIES;
 use crate::span::SpanExt;
 use crate::tower::headers::inject_context;
 use crate::tower::{ActiveGuard, protocol_version, record_attributes};
@@ -94,6 +95,7 @@ impl ClientTelemetryLayer {
             duration: metrics
                 .histogram_builder(HTTP_CLIENT_REQUEST_DURATION)
                 .with_unit("s")
+                .with_boundaries(HTTP_REQUEST_DURATION_BOUNDARIES.to_vec())
                 .with_description("Duration of HTTP client requests")
                 .build(),
             active: metrics

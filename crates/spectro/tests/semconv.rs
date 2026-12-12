@@ -129,6 +129,28 @@ fn semconv_exchange_exports_span_and_duration() {
     let bodies: Vec<Vec<u8>> = bodies.lock().expect("bodies lock").clone();
     let any = |needle: &[u8]| bodies.iter().any(|body| contains(body, needle));
 
+    // The histogram's explicit bounds are seconds-scale (matching
+    // spectro-js); the SDK's millisecond-scale defaults would bucket
+    // every request together. The export encoding depends on the
+    // compiled features (OTLP/JSON under --all-features, protobuf
+    // otherwise), so accept the bounds in either form: the JSON
+    // explicitBounds array with whitespace stripped, or the packed
+    // protobuf form (the bounds as contiguous little-endian doubles).
+    let compact: Vec<Vec<u8>> = bodies
+        .iter()
+        .map(|body| body.iter().copied().filter(|byte| !byte.is_ascii_whitespace()).collect())
+        .collect();
+    let json_bounds =
+        b"\"explicitBounds\":[0.005,0.01,0.025,0.05,0.075,0.1,0.25,0.5,0.75,1.0,2.5,5.0,7.5,10.0]";
+    let proto_bounds: Vec<u8> =
+        [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1.0, 2.5, 5.0, 7.5, 10.0]
+            .iter()
+            .flat_map(|bound: &f64| bound.to_le_bytes())
+            .collect();
+    assert!(
+        compact.iter().any(|body| contains(body, json_bounds)) || any(&proto_bounds),
+        "seconds-scale histogram bounds exported"
+    );
     assert!(any(b"http.server.request.duration"), "duration histogram exported");
     assert!(any(b"http.route"), "http.route attribute exported");
     assert!(any(b"/users/{id}"), "route pattern (not a URL) exported");

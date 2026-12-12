@@ -45,6 +45,20 @@ use tracing::field;
 #[cfg(feature = "metrics")]
 use crate::metrics::Metrics;
 
+/// Explicit bucket boundaries, in seconds, for the HTTP request-duration
+/// histograms (`http.server.request.duration` and
+/// `http.client.request.duration`).
+///
+/// The SDK default boundaries are millisecond-scale (`0, 5, 10, 25, ...`),
+/// so a seconds-unit histogram built without boundaries puts every
+/// realistic request in the first bucket and quantile interpolation over
+/// the exported buckets reports seconds-scale nonsense (a p95 pinned
+/// near 5 s). These match the boundaries spectro-js sets for the same
+/// instrument, so both report comparable quantiles.
+#[cfg(feature = "metrics")]
+pub(crate) const HTTP_REQUEST_DURATION_BOUNDARIES: [f64; 14] =
+    [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1.0, 2.5, 5.0, 7.5, 10.0];
+
 /// A finished HTTP server exchange, described the way the OpenTelemetry
 /// HTTP semantic conventions describe it.
 ///
@@ -345,6 +359,7 @@ pub fn record_http_server_exchange(
     metrics
         .histogram_builder(HTTP_SERVER_REQUEST_DURATION)
         .with_unit("s")
+        .with_boundaries(HTTP_REQUEST_DURATION_BOUNDARIES.to_vec())
         .with_description("Duration of HTTP server requests")
         .build()
         .record(exchange.duration.as_secs_f64(), &exchange.metric_attributes());

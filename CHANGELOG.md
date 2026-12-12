@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- HTTP request-duration histograms (`http.server.request.duration` from
+  the tower server middleware and `record_http_server_exchange`, and
+  `http.client.request.duration` from the tower client middleware) now
+  carry explicit bucket boundaries in seconds
+  (`0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5,
+  7.5, 10`, matching spectro-js). They previously inherited the SDK's
+  millisecond-scale default boundaries, so every realistic request
+  landed in the first bucket and quantile queries over the exported
+  buckets (e.g. Grafana `histogram_quantile`) reported a p95 pinned
+  near 5 s regardless of actual latency.
+
 ## [0.4.0] - 2026-12-11
 
 ### Changed

@@ -28,7 +28,7 @@ use tower::{Layer, Service};
 use tracing::{Instrument, Span, field};
 
 use crate::metrics::Metrics;
-use crate::semconv::HttpServerExchange;
+use crate::semconv::{HTTP_REQUEST_DURATION_BOUNDARIES, HttpServerExchange};
 use crate::span::SpanExt;
 use crate::tower::headers::extract_context;
 use crate::tower::{ActiveGuard, protocol_version, record_attributes};
@@ -91,6 +91,7 @@ impl TelemetryLayer {
             duration: metrics
                 .histogram_builder(HTTP_SERVER_REQUEST_DURATION)
                 .with_unit("s")
+                .with_boundaries(HTTP_REQUEST_DURATION_BOUNDARIES.to_vec())
                 .with_description("Duration of HTTP server requests")
                 .build(),
             active: metrics
