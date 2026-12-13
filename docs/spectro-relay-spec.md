@@ -2,7 +2,7 @@
 
 - **Status:** Implemented and released in spectro **0.3.0** (2026-12-11). The spec below is the as-built record; §10 recommendations were followed as written, including the gzip amendment.
 - **Target:** spectro **0.3.0** (new API, minor bump in 0.x). The already-published 0.2.0 is unaffected.
-- **Repo state at writing:** `auricvex/spectro`, main `233377c`, spectro 0.2.0 live on crates.io. OTel SDK 0.33.1 pinned exactly, MSRV 1.85.
+- **Repo state at writing:** `auricvex-labs/spectro`, main `233377c`, spectro 0.2.0 live on crates.io. OTel SDK 0.33.1 pinned exactly, MSRV 1.85.
 - **Companion work (not this spec):** the spectro-kotlin client changes that point the Android exporter at the relay, and the host-server wiring in §6.
 
 ## 1. Problem, goals, non-goals
@@ -990,7 +990,7 @@ existing module's public API.
 
 ## Appendix B. Evidence this spec rests on
 
-Verified on the dev VM against `auricvex/spectro` main `233377c`
+Verified on the dev VM against `auricvex-labs/spectro` main `233377c`
 before writing; re-verify at build time if main has moved.
 
 - `crates/spectro/src/lib.rs` — facade layout, feature list,
