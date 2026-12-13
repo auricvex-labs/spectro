@@ -1,6 +1,6 @@
 # spectro
 
-[![CI](https://github.com/auricvex/spectro/actions/workflows/ci.yml/badge.svg)](https://github.com/auricvex/spectro/actions/workflows/ci.yml)
+[![CI](https://github.com/auricvex-labs/spectro/actions/workflows/ci.yml/badge.svg)](https://github.com/auricvex-labs/spectro/actions/workflows/ci.yml)
 [![Crates.io](https://img.shields.io/crates/v/spectro.svg)](https://crates.io/crates/spectro)
 [![Docs.rs](https://docs.rs/spectro/badge.svg)](https://docs.rs/spectro)
 
@@ -424,7 +424,7 @@ This section is for contributors to spectro itself. Users only need Rust
 ### Getting started
 
 ```bash
-git clone https://github.com/auricvex/spectro.git
+git clone https://github.com/auricvex-labs/spectro.git
 cd spectro
 
 just setup        # toolchains, clippy
