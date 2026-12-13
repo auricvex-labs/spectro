@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-14
+
+### Changed
+
+- Repository transferred to the `auricvex-labs` GitHub organization;
+  crate metadata URLs updated. Releases now publish to crates.io via
+  trusted publishing (OIDC) instead of a long-lived registry token.
+  No API or behavior changes.
+
 ## [0.4.1] - 2026-12-12
 
 ### Fixed
