@@ -118,7 +118,7 @@ flate2 = "1"
 # bad field fails with a typed error naming the field. YAML is
 # deliberately not supported: `serde_yaml` would add a second parser
 # (and `unsafe-libyaml`) for the same subset.
-toml = "0.9"
+toml = "1.2"
 
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
